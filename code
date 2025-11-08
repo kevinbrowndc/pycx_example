@@ -1,0 +1,46 @@
+
+import matplotlib.pyplot as plt
+import pycxsimulator
+import numpy as np
+
+# ---- Model Parameters ----
+start_year = 2010
+end_year = 2030
+years = list(range(start_year, end_year + 1))
+r = 0.28                      # intrinsic growth rate (~28%)
+K = 100_000_000               # carrying capacity (max global AI jobs)
+J0 = 210_000                  # initial AI jobs (in 2010)
+
+# ---- State Variables ----
+t = 0
+J = J0
+job_data = [J0]
+
+# ---- Initialization ----
+def initialize():
+    global t, J, job_data
+    t = 0
+    J = J0
+    job_data = [J]
+
+# ---- Dynamics ----
+def update():
+    global t, J, job_data
+    if t < len(years) - 1:
+        J = J + r * J * (1 - J / K)
+        job_data.append(J)
+        t += 1
+
+# ---- Visualization ----
+def observe():
+    plt.clf()
+    plt.title(f"AI Job Growth Simulation (Year: {years[t]})")
+    plt.xlabel("Year")
+    plt.ylabel("Estimated AI Jobs")
+    plt.grid(True)
+    plt.plot(years[:t+1], job_data, 'bo-', label="Simulated AI Jobs")
+    plt.legend()
+    plt.tight_layout()
+
+# ---- Run Simulation ----
+pycxsimulator.GUI().start(func=[initialize, observe, update])
